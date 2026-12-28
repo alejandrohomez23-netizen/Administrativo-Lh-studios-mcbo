@@ -1,0 +1,475 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reserva tu cita · LH Studio</title>
+<meta name="description" content="Reserva tu cita en LH Studio, Linda Homez Beauty Studio: elige tus servicios, profesional, fecha y hora.">
+<meta name="theme-color" content="#0b0b0b">
+<link rel="icon" type="image/png" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0d0d0d; --paper:#fff; --soft:#f6f3ec; --line:#e4ddcc; --mut:#6b665b;
+  --gold:#b8924a; --gold-d:#8a6d1f; --gold-l:#ecdcb4; --bad:#a63a2b; --ok:#2f6b4a;
+  --r:14px; --serif:"Cormorant Garamond",Georgia,"Times New Roman",serif; --sans:"Jost",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--soft);color:var(--ink);font-family:var(--sans);font-size:16px;line-height:1.45;min-height:100vh;display:flex;flex-direction:column}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+/* Cabecera */
+header{background:var(--ink);color:#fff;padding:14px max(16px,env(safe-area-inset-right)) 14px max(16px,env(safe-area-inset-left));display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:2px solid var(--gold)}
+header img{height:34px;width:auto;display:block}
+.hbtn{background:transparent;color:var(--gold-l);border:1px solid var(--gold);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:500;min-height:40px}
+.hbtn:hover{background:var(--gold);color:var(--ink)}
+
+main{width:100%;max-width:780px;margin:0 auto;padding:22px 16px 120px;flex:1}
+.intro{text-align:center;margin:6px 0 22px}
+.intro h1{font-family:var(--serif);font-weight:600;font-size:clamp(32px,6vw,44px);line-height:1.05;margin:0 0 6px;letter-spacing:.2px}
+.intro p{margin:0;color:var(--mut)}
+
+/* Pasos */
+.steps{display:flex;gap:6px;list-style:none;padding:0;margin:0 0 18px}
+.steps li{flex:1;text-align:center;font-size:12px;color:var(--mut);letter-spacing:.4px;text-transform:uppercase}
+.steps li span{display:block;height:4px;border-radius:4px;background:var(--line);margin-bottom:6px}
+.steps li.on{color:var(--ink);font-weight:600}.steps li.on span{background:var(--gold)}
+.steps li.done{color:var(--ink)}.steps li.done span{background:var(--ink)}
+
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:var(--r);padding:20px}
+.panel h2{font-family:var(--serif);font-weight:600;font-size:28px;line-height:1.1;margin:0 0 4px}
+.panel h2:focus{outline:none}
+.sub{color:var(--mut);margin:0 0 16px}
+
+/* Servicios */
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 6px;scrollbar-width:thin}
+.chip{flex:none;border:1px solid var(--line);background:var(--paper);border-radius:99px;padding:8px 16px;font-size:14px;min-height:40px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.chip b{color:var(--gold);font-weight:600;margin-left:4px}
+.search{width:100%;border:1px solid var(--line);border-radius:10px;padding:11px 14px;margin:0 0 12px;background:var(--paper)}
+.list{display:grid;gap:10px}
+.opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-height:64px;transition:border-color .15s,background .15s}
+.opt:hover{border-color:var(--gold)}
+.opt[aria-checked=true],.opt[aria-pressed=true]{border-color:var(--ink);background:#fcfaf4;box-shadow:inset 0 0 0 1px var(--ink)}
+.opt .t{flex:1;min-width:0}.opt .n{font-weight:500;display:block}.opt .m{color:var(--mut);font-size:14px}
+.opt .p{font-weight:600;white-space:nowrap}
+.box{flex:none;width:24px;height:24px;border:1.5px solid #b9b19b;border-radius:7px;display:grid;place-items:center;background:var(--paper)}
+.opt[aria-checked=true] .box{background:var(--ink);border-color:var(--ink)}
+.opt[aria-checked=true] .box::after{content:"";width:6px;height:11px;border:solid var(--gold-l);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
+.radio{flex:none;width:24px;height:24px;border:1.5px solid #b9b19b;border-radius:50%;display:grid;place-items:center}
+.opt[aria-pressed=true] .radio{border-color:var(--ink)}
+.opt[aria-pressed=true] .radio::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--gold)}
+.avatar{flex:none;width:44px;height:44px;border-radius:50%;background:var(--ink);color:var(--gold-l);display:grid;place-items:center;font-family:var(--serif);font-size:22px;font-weight:600}
+.avatar.any{background:var(--gold-l);color:var(--ink)}
+
+/* Calendario */
+.cal{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:16px}
+.calh{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.calh strong{font-family:var(--serif);font-size:22px;text-transform:capitalize}
+.nav{width:42px;height:42px;border-radius:50%;border:1px solid var(--line);background:var(--paper);font-size:18px;line-height:1}
+.nav:disabled{opacity:.3;cursor:not-allowed}
+.grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center}
+.grid .dow{font-size:12px;color:var(--mut);padding:4px 0;text-transform:uppercase}
+.day{aspect-ratio:1;min-height:42px;border:0;border-radius:10px;background:transparent;font-weight:500;position:relative}
+.day:disabled{color:#c2bba8;cursor:not-allowed;font-weight:400}
+.day.av{background:var(--soft)}
+.day.av:hover{background:var(--gold-l)}
+.day.sel{background:var(--ink);color:#fff}
+.day.today::after{content:"";position:absolute;bottom:6px;left:50%;width:4px;height:4px;margin-left:-2px;border-radius:50%;background:var(--gold)}
+.skel{opacity:.55;pointer-events:none}
+.hours h3{font-family:var(--serif);font-size:22px;margin:4px 0 10px}
+.hgroup{margin-bottom:12px}.hgroup small{display:block;color:var(--mut);text-transform:uppercase;letter-spacing:.5px;font-size:12px;margin-bottom:6px}
+.hrow{display:flex;flex-wrap:wrap;gap:8px}
+.hbtn2{border:1px solid var(--line);background:var(--paper);border-radius:10px;padding:10px 14px;min-width:92px;min-height:44px;font-weight:500}
+.hbtn2:hover{border-color:var(--gold)}
+.hbtn2[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* Formulario */
+.form{display:grid;gap:14px;margin-top:6px}
+.field label{display:block;font-size:14px;font-weight:500;margin-bottom:5px}
+.field label i{font-style:normal;color:var(--mut);font-weight:400}
+.field input,.field textarea{width:100%;border:1px solid #cfc7b2;border-radius:10px;padding:12px 14px;background:var(--paper);min-height:48px}
+.field textarea{min-height:84px;resize:vertical}
+.field input:focus,.field textarea:focus{border-color:var(--ink)}
+.field small{color:var(--mut);display:block;margin-top:4px}
+.field.bad input{border-color:var(--bad)}.field .err{color:var(--bad);font-size:14px;margin-top:4px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;opacity:0}
+.sumbox{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin:4px 0 14px}
+.sumbox dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:6px 14px}
+.sumbox dt{color:var(--mut)}.sumbox dd{margin:0;font-weight:500;text-align:right}
+.sumbox .tot dd,.sumbox .tot dt{font-size:18px;font-weight:600;color:var(--ink);border-top:1px solid var(--line);padding-top:8px;margin-top:4px}
+.note{background:#fbf6e8;border:1px solid var(--gold-l);color:#5b4a18;border-radius:10px;padding:10px 14px;font-size:14px;margin:0 0 14px}
+.alert{background:#fbeceb;border:1px solid #efc3be;color:#7c2a20;border-radius:10px;padding:10px 14px;margin:0 0 14px}
+
+/* Barra inferior */
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:1px solid var(--line);padding:12px 16px calc(12px + env(safe-area-inset-bottom));z-index:20}
+.bar .in{max-width:748px;margin:0 auto;display:flex;align-items:center;gap:14px}
+.bar .info{flex:1;min-width:0;font-size:14px;color:var(--mut)}.bar .info b{display:block;color:var(--ink);font-size:16px}
+.btn{border:0;border-radius:12px;background:var(--ink);color:#fff;padding:14px 22px;font-weight:600;min-height:50px;letter-spacing:.2px;border-bottom:3px solid var(--gold)}
+.btn:hover{background:#242424}.btn:disabled{background:#cfc9b8;color:#fff;border-color:#bdb6a2;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--ink);border-bottom-width:1px}
+.btn.back{background:transparent;color:var(--ink);border:1px solid var(--line);border-bottom-width:1px;padding:14px 16px}
+.btn.wa{background:#1f7a4d;border-bottom-color:#14583a}
+.spin{display:inline-block;width:16px;height:16px;border:2px solid #fff;border-top-color:transparent;border-radius:50%;animation:sp .7s linear infinite;vertical-align:-3px;margin-right:8px}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* Confirmación */
+.done{text-align:center}
+.done .ok{width:64px;height:64px;border-radius:50%;background:var(--ink);color:var(--gold);display:grid;place-items:center;margin:0 auto 12px;font-size:30px}
+.code{display:inline-block;font-family:var(--serif);font-size:44px;font-weight:600;letter-spacing:6px;border:1px dashed var(--gold);border-radius:12px;padding:6px 20px 2px;margin:8px 0 6px;background:#fffdf7}
+.done .acts{display:grid;gap:10px;margin-top:18px}
+.done .sumbox{text-align:left}
+
+dialog{border:0;border-radius:16px;padding:22px;width:min(92vw,440px);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(13,13,13,.6)}
+dialog h2{font-family:var(--serif);font-size:28px;margin:0 0 4px}
+.stat{display:inline-block;border-radius:99px;padding:4px 12px;font-size:13px;font-weight:600;background:var(--gold-l);color:#5b4a18}
+.stat.Confirmada{background:#d8eadf;color:var(--ok)}.stat.Cancelada{background:#f4d9d5;color:var(--bad)}
+
+footer{text-align:center;color:var(--mut);font-size:14px;padding:0 16px 130px}
+footer a{color:var(--gold-d);font-weight:500}
+.loading,.fail{text-align:center;padding:48px 16px;color:var(--mut)}
+.loading::before{content:"";display:block;width:28px;height:28px;margin:0 auto 14px;border:3px solid var(--line);border-top-color:var(--gold);border-radius:50%;animation:sp .8s linear infinite}
+@media (min-width:640px){.panel{padding:28px 32px}.list.two{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header>
+  <img src="img/logotipo-blanco.png" alt="Linda Homez Beauty Studio" width="140" height="34">
+  <button class="hbtn" id="btnMiReserva" type="button">Mi reserva</button>
+</header>
+
+<main>
+  <div class="intro">
+    <h1>Reserva tu cita</h1>
+    <p>Elige tus servicios, tu profesional y el horario que prefieras.</p>
+  </div>
+  <ol class="steps" id="steps" aria-label="Progreso de la reserva">
+    <li data-n="1"><span></span>Servicios</li><li data-n="2"><span></span>Profesional</li><li data-n="3"><span></span>Fecha y hora</li><li data-n="4"><span></span>Tus datos</li>
+  </ol>
+
+  <section class="panel" id="panel" aria-live="polite"><div class="loading">Cargando servicios…</div></section>
+</main>
+
+<footer id="foot"></footer>
+
+<div class="bar" id="bar" hidden>
+  <div class="in">
+    <button class="btn back" id="btnBack" type="button" hidden>Atrás</button>
+    <div class="info" id="barInfo"></div>
+    <button class="btn" id="btnNext" type="button">Continuar</button>
+  </div>
+</div>
+
+<dialog id="dlg">
+  <h2>Consultar mi reserva</h2>
+  <p class="sub">Escribe el código que recibiste y el teléfono con el que reservaste.</p>
+  <form class="form" id="frmConsulta" method="dialog" novalidate>
+    <div class="field"><label for="cq-cod">Código de reserva</label><input id="cq-cod" maxlength="8" autocomplete="off" autocapitalize="characters" style="text-transform:uppercase;letter-spacing:2px"></div>
+    <div class="field"><label for="cq-tel">Teléfono</label><input id="cq-tel" type="tel" inputmode="tel" autocomplete="tel"></div>
+    <div id="cq-out"></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end">
+      <button class="btn ghost" type="button" id="cq-cerrar">Cerrar</button>
+      <button class="btn" type="submit" id="cq-ok">Consultar</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+/* ============ Configuración ============ */
+const API_URL = 'https://script.google.com/macros/s/AKfycbyvMQVrxAWGDPvBFpuEON76_ChySqMKxVPikfMaAnojMOZEP5Ukamxtu843G_dMgVSoVQ/exec';
+
+/* ============ Utilidades ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const MESES = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+const DIAS = ['domingo','lunes','martes','miércoles','jueves','viernes','sábado'];
+const parseISO = s => { const [y,m,d] = s.split('-').map(Number); return new Date(Date.UTC(y, m-1, d)); };
+const fechaLarga = s => { const d = parseISO(s), t = `${DIAS[d.getUTCDay()]} ${d.getUTCDate()} de ${MESES[d.getUTCMonth()]}`; return t.charAt(0).toUpperCase() + t.slice(1); };
+const hora12 = h => { const [H,M] = h.split(':').map(Number); return `${H%12||12}:${pad(M)} ${H<12?'am':'pm'}`; };
+const durTxt = m => m < 60 ? `${m} min` : `${Math.floor(m/60)} h${m%60 ? ' ' + (m%60) + ' min' : ''}`;
+let MONEDA = '$';
+const money = n => { n = Number(n) || 0; return MONEDA + (Number.isInteger(n) ? n : n.toFixed(2)); };
+const ls = { get(k){ try { return localStorage.getItem(k); } catch(e){ return null; } }, set(k,v){ try { localStorage.setItem(k,v); } catch(e){} } };
+
+async function api(fn, ...args) {
+  const ctrl = new AbortController(), t = setTimeout(() => ctrl.abort(), 30000);
+  let r;
+  try {
+    r = await fetch(API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify({ fn, args }), signal: ctrl.signal });
+  } catch (e) {
+    throw new Error(e.name === 'AbortError' ? 'La conexión tardó demasiado. Inténtalo de nuevo.' : 'No pudimos conectar. Revisa tu internet e inténtalo de nuevo.');
+  } finally { clearTimeout(t); }
+  let j;
+  try { j = await r.json(); } catch (e) { console.error('Respuesta no válida del servidor', e); throw new Error('El servicio no está disponible en este momento. Inténtalo más tarde.'); }
+  if (!j.ok) throw new Error(j.error || 'Ocurrió un error inesperado.');
+  return j.data;
+}
+
+/* ============ Estado ============ */
+let CAT = null;
+const st = { paso: 1, cat: '', q: '', sel: new Set(), sr: '', mes: '', dias: null, fecha: '', horas: null, hora: '', enviando: false, reqDias: 0, reqHoras: 0, hecho: null };
+const cacheDias = new Map(), cacheHoras = new Map();
+const svById = id => CAT.servicios.find(s => s.id === id);
+const sel = () => [...st.sel].map(svById).filter(Boolean);
+const totales = () => sel().reduce((a, s) => ({ dur: a.dur + s.duracion, total: a.total + s.precio }), { dur: 0, total: 0 });
+const profesionales = () => CAT.servidoras.filter(s => [...st.sel].every(id => s.servicios.includes(id)));
+const keyAv = () => [...st.sel].sort().join(',') + '|' + st.sr;
+const wa = txt => CAT && CAT.whatsapp ? `https://wa.me/${CAT.whatsapp}?text=${encodeURIComponent(txt)}` : '';
+
+/* ============ Inicio ============ */
+async function init() {
+  try {
+    CAT = await api('pubCatalogo');
+  } catch (e) {
+    $('panel').innerHTML = `<div class="fail"><p><b>No pudimos cargar los servicios.</b></p><p>${esc(e.message)}</p><button class="btn" id="retry" type="button">Reintentar</button></div>`;
+    $('retry').onclick = () => { $('panel').innerHTML = '<div class="loading">Cargando servicios…</div>'; init(); };
+    return;
+  }
+  MONEDA = CAT.moneda || '$';
+  const cats = [...new Set(CAT.servicios.map(s => s.categoria))];
+  st.cat = cats[0] || '';
+  pieDePagina();
+  if (!CAT.servicios.length) {
+    $('panel').innerHTML = `<div class="fail"><p><b>Pronto habilitaremos las reservas en línea.</b></p><p>Mientras tanto, escríbenos${CAT.whatsapp ? ` por <a href="${esc(wa('Hola, quisiera reservar una cita.'))}">WhatsApp</a>` : ''}.</p></div>`;
+    return;
+  }
+  ir(1);
+}
+function pieDePagina() {
+  const dias = CAT.horario || {}, ks = Object.keys(dias).map(Number).sort((a,b)=>((a+6)%7)-((b+6)%7));
+  let t = '';
+  if (ks.length) {
+    const ab = d => DIAS[d].slice(0,3), h = dias[ks[0]];
+    const igual = ks.every(k => dias[k][0] === h[0] && dias[k][1] === h[1]);
+    t = igual ? `${ab(ks[0])}–${ab(ks[ks.length-1])} · ${hora12(h[0])} a ${hora12(h[1])}` : '';
+  }
+  $('foot').innerHTML = `<p>${esc(t)}</p>${CAT.whatsapp ? `<p><a href="${esc(wa('Hola, quisiera información.'))}" rel="noopener">Escríbenos por WhatsApp</a></p>` : ''}<p>Tu reserva queda pendiente hasta que el estudio la apruebe.</p>`;
+}
+
+/* ============ Navegación entre pasos ============ */
+function ir(n) {
+  st.paso = n;
+  document.querySelectorAll('#steps li').forEach(li => { const k = +li.dataset.n; li.className = k === n ? 'on' : k < n ? 'done' : ''; if (k === n) li.setAttribute('aria-current','step'); else li.removeAttribute('aria-current'); });
+  $('steps').hidden = false;
+  [null, pasoServicios, pasoProfesional, pasoFecha, pasoDatos][n]();
+  const h = $('panel').querySelector('h2'); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  barra();
+}
+function barra() {
+  const n = st.paso, t = totales(), b = $('bar');
+  b.hidden = false;
+  $('btnBack').hidden = n === 1;
+  const nx = $('btnNext'); nx.disabled = false; nx.textContent = n === 4 ? 'Solicitar reserva' : 'Continuar';
+  let info = '';
+  if (n === 1) { info = st.sel.size ? `<b>${st.sel.size} servicio${st.sel.size>1?'s':''} · ${money(t.total)}</b>${durTxt(t.dur)}` : 'Elige al menos un servicio'; nx.disabled = !st.sel.size; }
+  if (n === 2) { info = `<b>${money(t.total)}</b>${durTxt(t.dur)} en total`; nx.disabled = !profesionales().length; }
+  if (n === 3) { info = st.hora ? `<b>${esc(fechaLarga(st.fecha))}</b>${hora12(st.hora)}` : 'Elige un día y una hora'; nx.disabled = !st.hora; }
+  if (n === 4) { info = `<b>${money(t.total)}</b>${esc(fechaLarga(st.fecha))} · ${hora12(st.hora)}`; nx.disabled = st.enviando; }
+  $('barInfo').innerHTML = info;
+}
+$('btnBack').onclick = () => { if (st.paso > 1) ir(st.paso - 1); };
+$('btnNext').onclick = () => {
+  if (st.paso === 1 && st.sel.size) ir(2);
+  else if (st.paso === 2) { if (!profesionales().length) return; ir(3); }
+  else if (st.paso === 3 && st.hora) ir(4);
+  else if (st.paso === 4) enviar();
+};
+
+/* ============ Paso 1: servicios ============ */
+function pasoServicios() {
+  const cats = [...new Set(CAT.servicios.map(s => s.categoria))];
+  const cuenta = c => CAT.servicios.filter(s => s.categoria === c && st.sel.has(s.id)).length;
+  const q = st.q.trim().toLowerCase();
+  const lista = CAT.servicios.filter(s => q ? s.nombre.toLowerCase().includes(q) : s.categoria === st.cat);
+  $('panel').innerHTML = `<h2>¿Qué te gustaría hacerte?</h2><p class="sub">Puedes elegir varios servicios.</p>
+    ${CAT.servicios.length > 10 ? `<input class="search" id="q" type="search" placeholder="Buscar servicio…" aria-label="Buscar servicio" value="${esc(st.q)}">` : ''}
+    ${q ? '' : `<div class="chips" role="group" aria-label="Categorías">${cats.map(c => `<button type="button" class="chip" aria-pressed="${c === st.cat}" data-c="${esc(c)}">${esc(c)}${cuenta(c) ? `<b>${cuenta(c)}</b>` : ''}</button>`).join('')}</div>`}
+    <div class="list two" role="group" aria-label="Servicios">${lista.map(s => `
+      <button type="button" class="opt" role="checkbox" aria-checked="${st.sel.has(s.id)}" data-id="${esc(s.id)}">
+        <span class="box" aria-hidden="true"></span>
+        <span class="t"><span class="n">${esc(s.nombre)}</span><span class="m">${durTxt(s.duracion)}</span></span>
+        <span class="p">${money(s.precio)}</span></button>`).join('') || '<p class="sub">No encontramos servicios con ese nombre.</p>'}</div>`;
+  const qi = $('q'); if (qi) qi.oninput = e => { st.q = e.target.value; const pos = e.target.selectionStart; pasoServicios(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
+  $('panel').querySelectorAll('.chip').forEach(b => b.onclick = () => { st.cat = b.dataset.c; pasoServicios(); });
+  $('panel').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    const id = b.dataset.id; st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id);
+    if (st.sr && !profesionales().some(p => p.id === st.sr)) st.sr = '';
+    st.fecha = st.hora = ''; st.dias = st.horas = null;
+    const y = window.scrollY; pasoServicios(); window.scrollTo(0, y); barra();
+  });
+}
+
+/* ============ Paso 2: profesional ============ */
+function pasoProfesional() {
+  const ps = profesionales();
+  if (!ps.length) {
+    $('panel').innerHTML = `<h2>Elige tu profesional</h2>
+      <div class="alert">Ninguna profesional realiza todos los servicios elegidos en una misma cita. Reserva por separado los servicios de áreas distintas${CAT.whatsapp ? ` o <a href="${esc(wa('Hola, quisiera reservar varios servicios.'))}">escríbenos por WhatsApp</a>` : ''}.</div>
+      <button class="btn ghost" id="volver" type="button">Cambiar servicios</button>`;
+    $('volver').onclick = () => ir(1); $('btnNext').disabled = true; return;
+  }
+  $('panel').innerHTML = `<h2>Elige tu profesional</h2><p class="sub">${ps.length > 1 ? 'Si no tienes preferencia, te asignamos a quien tenga el horario libre.' : 'Esta profesional realiza los servicios elegidos.'}</p>
+    <div class="list" role="radiogroup" aria-label="Profesional">
+    ${ps.length > 1 ? `<button type="button" class="opt" role="radio" aria-pressed="${st.sr === ''}" data-id=""><span class="radio" aria-hidden="true"></span><span class="avatar any" aria-hidden="true">✦</span><span class="t"><span class="n">Sin preferencia</span><span class="m">Más horarios disponibles</span></span></button>` : ''}
+    ${ps.map(p => `<button type="button" class="opt" role="radio" aria-pressed="${st.sr === p.id}" data-id="${esc(p.id)}"><span class="radio" aria-hidden="true"></span><span class="avatar" aria-hidden="true">${esc(p.nombre.charAt(0).toUpperCase())}</span><span class="t"><span class="n">${esc(p.nombre)}</span></span></button>`).join('')}</div>`;
+  if (ps.length === 1) st.sr = ps[0].id;
+  $('panel').querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if (st.sr !== b.dataset.id) { st.sr = b.dataset.id; st.fecha = st.hora = ''; st.dias = st.horas = null; }
+    pasoProfesional(); barra();
+  });
+}
+
+/* ============ Paso 3: fecha y hora ============ */
+function pasoFecha() {
+  st.saltos = 0;
+  if (!st.mes) { const d = new Date(); st.mes = `${d.getFullYear()}-${pad(d.getMonth() + 1)}`; }
+  $('panel').innerHTML = `<h2>Elige fecha y hora</h2><p class="sub">Solo se muestran los días con horarios libres.</p>
+    <div class="cal"><div class="calh"><button class="nav" id="prev" type="button" aria-label="Mes anterior">‹</button><strong id="mesT"></strong><button class="nav" id="next" type="button" aria-label="Mes siguiente">›</button></div>
+    <div class="grid" id="grid"></div></div><div class="hours" id="hours"></div>`;
+  $('prev').onclick = () => cambiarMes(-1); $('next').onclick = () => cambiarMes(1);
+  cargarMes(); if (st.fecha) cargarHoras();
+}
+function mesSuma(ym, n) { const [y, m] = ym.split('-').map(Number), d = new Date(Date.UTC(y, m - 1 + n, 1)); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}`; }
+function cambiarMes(n) { st.mes = mesSuma(st.mes, n); st.saltos = 99; cargarMes(); }
+function limitesMes() {
+  const hoy = new Date(), act = `${hoy.getFullYear()}-${pad(hoy.getMonth() + 1)}`;
+  const max = new Date(hoy.getTime() + (CAT.diasAdelante || 30) * 864e5), maxM = `${max.getFullYear()}-${pad(max.getMonth() + 1)}`;
+  return { act, maxM };
+}
+async function cargarMes() {
+  const my = ++st.reqDias, key = keyAv() + '|' + st.mes;
+  dibujarMes(cacheDias.get(key) || null);
+  if (!cacheDias.has(key)) {
+    try { cacheDias.set(key, (await api('pubDias', [...st.sel], st.sr, st.mes)).dias); }
+    catch (e) { if (my === st.reqDias) $('grid').innerHTML = `<p class="alert" style="grid-column:1/-1">${esc(e.message)} <button type="button" class="btn ghost" id="rd" style="padding:8px 14px;min-height:0;margin-left:6px">Reintentar</button></p>`, $('rd').onclick = cargarMes; return; }
+  }
+  if (my !== st.reqDias) return;
+  const dias = cacheDias.get(key); dibujarMes(dias);
+  /* Si el primer mes no tiene cupos, salta automáticamente al siguiente (máx. 2 veces) */
+  const { maxM } = limitesMes();
+  if (!dias.length && !st.fecha && (st.saltos || 0) < 2 && st.mes < maxM) { st.saltos = (st.saltos || 0) + 1; st.mes = mesSuma(st.mes, 1); cargarMes(); }
+}
+function dibujarMes(dias) {
+  const [y, m] = st.mes.split('-').map(Number), primero = new Date(Date.UTC(y, m - 1, 1)), n = new Date(Date.UTC(y, m, 0)).getUTCDate();
+  const off = (primero.getUTCDay() + 6) % 7, { act, maxM } = limitesMes(), hoy = new Date(), hoyS = `${hoy.getFullYear()}-${pad(hoy.getMonth()+1)}-${pad(hoy.getDate())}`;
+  $('mesT').textContent = `${MESES[m - 1]} ${y}`;
+  $('prev').disabled = st.mes <= act; $('next').disabled = st.mes >= maxM;
+  let h = ['L','M','M','J','V','S','D'].map(d => `<div class="dow" aria-hidden="true">${d}</div>`).join('') + '<span></span>'.repeat(off);
+  const set = new Set(dias || []);
+  for (let d = 1; d <= n; d++) {
+    const f = `${st.mes}-${pad(d)}`, av = set.has(f);
+    h += `<button type="button" class="day ${av ? 'av' : ''} ${f === st.fecha ? 'sel' : ''} ${f === hoyS ? 'today' : ''}" data-f="${f}" ${av ? '' : 'disabled'} aria-label="${esc(fechaLarga(f))}${av ? '' : ', sin horarios'}" ${f === st.fecha ? 'aria-pressed="true"' : ''}>${d}</button>`;
+  }
+  const g = $('grid'); g.className = 'grid' + (dias ? '' : ' skel'); g.innerHTML = h;
+  if (dias && !dias.length) {
+    const msg = document.createElement('p'); msg.className = 'sub'; msg.style.gridColumn = '1/-1'; msg.style.textAlign = 'center';
+    msg.innerHTML = `No hay horarios libres en este mes.${CAT.whatsapp ? ` <a href="${esc(wa('Hola, no encontré horario disponible para reservar.'))}">Escríbenos</a> y te ayudamos.` : ''}`; g.appendChild(msg);
+  }
+  g.querySelectorAll('.day.av').forEach(b => b.onclick = () => { st.fecha = b.dataset.f; st.hora = ''; dibujarMes(dias); cargarHoras(); barra(); });
+}
+async function cargarHoras() {
+  const my = ++st.reqHoras, key = keyAv() + '|' + st.fecha, box = $('hours');
+  box.innerHTML = `<h3>${esc(fechaLarga(st.fecha))}</h3><div class="loading" style="padding:20px">Buscando horarios…</div>`;
+  try {
+    if (!cacheHoras.has(key)) cacheHoras.set(key, (await api('pubDisponibilidad', [...st.sel], st.sr, st.fecha)).horas);
+  } catch (e) { if (my === st.reqHoras) box.innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
+  if (my !== st.reqHoras) return;
+  const horas = cacheHoras.get(key), man = horas.filter(h => h < '12:00'), tar = horas.filter(h => h >= '12:00');
+  const grupo = (t, l) => l.length ? `<div class="hgroup"><small>${t}</small><div class="hrow">${l.map(h => `<button type="button" class="hbtn2" data-h="${h}" aria-pressed="${h === st.hora}">${hora12(h)}</button>`).join('')}</div></div>` : '';
+  box.innerHTML = `<h3>${esc(fechaLarga(st.fecha))}</h3>${horas.length ? grupo('Mañana', man) + grupo('Tarde', tar) : '<p class="sub">Ya no quedan horarios ese día. Elige otro.</p>'}`;
+  box.querySelectorAll('.hbtn2').forEach(b => b.onclick = () => { st.hora = b.dataset.h; box.querySelectorAll('.hbtn2').forEach(x => x.setAttribute('aria-pressed', x === b)); barra(); });
+}
+
+/* ============ Paso 4: datos ============ */
+function resumenHtml() {
+  const t = totales(), p = st.sr ? CAT.servidoras.find(s => s.id === st.sr) : null;
+  return `<div class="sumbox"><dl>
+    <dt>Servicios</dt><dd>${sel().map(s => esc(s.nombre)).join('<br>')}</dd>
+    <dt>Profesional</dt><dd>${p ? esc(p.nombre) : 'Sin preferencia'}</dd>
+    <dt>Fecha</dt><dd>${esc(fechaLarga(st.fecha))}</dd>
+    <dt>Hora</dt><dd>${hora12(st.hora)} <span class="mut" style="font-weight:400;color:var(--mut)">(${durTxt(t.dur)})</span></dd>
+    <div class="tot" style="display:contents"><dt>Total</dt><dd>${money(t.total)}</dd></div></dl></div>`;
+}
+function pasoDatos() {
+  const g = k => ls.get('lh_' + k) || '';
+  $('panel').innerHTML = `<h2>Tus datos</h2><p class="sub">Los usamos solo para gestionar tu cita.</p>${resumenHtml()}
+    <p class="note">Tu reserva quedará <b>pendiente de aprobación</b>. Te confirmaremos por correo o WhatsApp.</p>
+    <div id="msg"></div>
+    <form class="form" id="frm" novalidate>
+      <div class="field" id="f-nombre"><label for="nombre">Nombre y apellido</label><input id="nombre" autocomplete="name" maxlength="80" required value="${esc(g('nombre'))}"></div>
+      <div class="field" id="f-tel"><label for="tel">Teléfono / WhatsApp</label><input id="tel" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" required placeholder="0414 1234567" value="${esc(g('tel'))}"><small>Con código de área.</small></div>
+      <div class="field" id="f-email"><label for="email">Correo <i>(opcional, para enviarte la confirmación)</i></label><input id="email" type="email" autocomplete="email" maxlength="80" value="${esc(g('email'))}"></div>
+      <div class="field"><label for="notas">Comentarios <i>(opcional)</i></label><textarea id="notas" maxlength="250"></textarea></div>
+      <div class="hp" aria-hidden="true"><label>Sitio web<input id="sitio" tabindex="-1" autocomplete="off"></label></div>
+    </form>`;
+  $('frm').onsubmit = e => { e.preventDefault(); enviar(); };
+}
+function marcar(id, msg) { const f = $(id); f.classList.toggle('bad', !!msg); const o = f.querySelector('.err'); if (o) o.remove(); if (msg) f.insertAdjacentHTML('beforeend', `<div class="err" role="alert">${esc(msg)}</div>`); }
+function valida() {
+  const n = $('nombre').value.trim().replace(/\s+/g, ' '), t = $('tel').value.replace(/\D/g, ''), e = $('email').value.trim();
+  const eN = n.length < 2 ? 'Escribe tu nombre y apellido.' : n.split(' ').length < 2 ? 'Escribe tu nombre y apellido.' : '';
+  const eT = t.length < 7 || t.length > 15 ? 'Escribe un teléfono válido, con código de área.' : '';
+  const eE = e && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(e) ? 'El correo no parece válido.' : '';
+  marcar('f-nombre', eN); marcar('f-tel', eT); marcar('f-email', eE);
+  if (eN || eT || eE) { const p = document.querySelector('.field.bad input'); if (p) p.focus(); return false; }
+  return true;
+}
+async function enviar() {
+  if (st.enviando || !valida()) return;
+  st.enviando = true; const nx = $('btnNext'); nx.disabled = true; nx.innerHTML = '<span class="spin"></span>Enviando…'; $('msg').innerHTML = '';
+  const datos = { nombre: $('nombre').value.trim().replace(/\s+/g, ' '), telefono: $('tel').value.trim(), email: $('email').value.trim(), notas: $('notas').value.trim(), sitio: $('sitio').value };
+  try {
+    const r = await api('pubCrearReserva', Object.assign({ servicioIds: [...st.sel], servidoraId: st.sr, fecha: st.fecha, hora: st.hora }, datos));
+    ls.set('lh_nombre', datos.nombre); ls.set('lh_tel', datos.telefono); ls.set('lh_email', datos.email); ls.set('lh_codigo', r.codigo);
+    cacheDias.clear(); cacheHoras.clear(); st.hecho = r; confirmacion(r, datos);
+  } catch (e) {
+    st.enviando = false; nx.disabled = false; nx.textContent = 'Solicitar reserva';
+    $('msg').innerHTML = `<div class="alert" role="alert">${esc(e.message)}</div>`;
+    if (/ocuparse|ya no está|no está disponible/i.test(e.message)) { cacheDias.clear(); cacheHoras.clear(); st.hora = ''; $('msg').innerHTML += `<button class="btn ghost" id="otra" type="button" style="margin-bottom:14px">Elegir otro horario</button>`; $('otra').onclick = () => ir(3); }
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+}
+function confirmacion(r, d) {
+  $('steps').hidden = true; $('bar').hidden = true;
+  const txt = `Hola, acabo de solicitar una reserva en LH Studio (código ${r.codigo}) para el ${fechaLarga(r.fecha)} a las ${hora12(r.hora)}. Mi nombre es ${d.nombre}.`;
+  $('panel').innerHTML = `<div class="done"><div class="ok" aria-hidden="true">✓</div><h2>¡Solicitud enviada!</h2>
+    <p class="sub" style="margin-bottom:4px">Tu reserva está <b>pendiente de aprobación</b>. Te avisaremos por ${d.email ? 'correo o ' : ''}WhatsApp.</p>
+    <div class="code" aria-label="Código de reserva ${esc(r.codigo.split('').join(' '))}">${esc(r.codigo)}</div><p class="sub">Guarda este código para consultar tu reserva.</p>
+    <div class="sumbox"><dl><dt>Servicios</dt><dd>${r.servicios.map(esc).join('<br>')}</dd><dt>Profesional</dt><dd>${esc(r.profesional)}</dd><dt>Fecha</dt><dd>${esc(fechaLarga(r.fecha))}</dd><dt>Hora</dt><dd>${hora12(r.hora)} – ${hora12(r.horaFin)}</dd><dt>Total</dt><dd>${money(r.total)}</dd></dl></div>
+    <div class="acts">${CAT.whatsapp ? `<a class="btn wa" href="${esc(wa(txt))}" rel="noopener" style="text-decoration:none;display:block;text-align:center;line-height:20px">Avisar por WhatsApp</a>` : ''}
+    <button class="btn ghost" id="nueva" type="button">Hacer otra reserva</button></div></div>`;
+  $('nueva').onclick = () => { st.sel.clear(); st.sr = st.fecha = st.hora = st.mes = ''; st.q = ''; st.enviando = false; st.dias = st.horas = null; ir(1); };
+  $('panel').querySelector('h2').tabIndex = -1; $('panel').querySelector('h2').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+/* ============ Mi reserva ============ */
+const dlg = $('dlg');
+$('btnMiReserva').onclick = () => { $('cq-cod').value = ls.get('lh_codigo') || ''; $('cq-tel').value = ls.get('lh_tel') || ''; $('cq-out').innerHTML = ''; if (dlg.showModal) dlg.showModal(); else dlg.setAttribute('open', ''); };
+$('cq-cerrar').onclick = () => dlg.close ? dlg.close() : dlg.removeAttribute('open');
+$('frmConsulta').onsubmit = async e => {
+  e.preventDefault(); const out = $('cq-out'), b = $('cq-ok'); out.innerHTML = ''; b.disabled = true; b.innerHTML = '<span class="spin"></span>Buscando…';
+  try {
+    const r = await api('pubConsultar', $('cq-cod').value, $('cq-tel').value);
+    out.innerHTML = `<div class="sumbox"><p style="margin:0 0 8px">Hola <b>${esc(r.cliente)}</b> · <span class="stat ${esc(r.estado.replace(/\s/g,''))}">${esc(r.estadoTexto)}</span></p>` +
+      r.bloques.map(x => `<p style="margin:8px 0 0"><b>${esc(fechaLarga(x.fecha))}</b> · ${hora12(x.hora)} – ${hora12(x.horaFin)}<br>${x.servicios.map(esc).join(', ')} <span style="color:var(--mut)">con ${esc(x.profesional)}</span></p>`).join('') + '</div>';
+  } catch (er) { out.innerHTML = `<div class="alert" role="alert">${esc(er.message)}</div>`; }
+  finally { b.disabled = false; b.textContent = 'Consultar'; }
+};
+
+init();
+</script>
+</body>
+</html>
