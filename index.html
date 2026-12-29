@@ -310,7 +310,8 @@ async function login(){S.pin=$('pin').value.trim();const r=await run(()=>api('ge
 window.addEventListener('load',async()=>{let p=null;try{p=sessionStorage.getItem('lh_pin');}catch(_){}if(p){S.pin=p;try{S.d=await api('getBootstrap');$('login').style.display='none';iniciar();}catch(e){try{sessionStorage.removeItem('lh_pin');}catch(_){}}}});
 async function recargar(){const r=await api('getBootstrap');S.d=r;}
 function iniciar(){
-  $('studio').textContent=S.d.nombre;document.title=S.d.nombre+' – Gestión';
+  $('studio').textContent=S.d.nombre;
+  if(!S.d.version)setTimeout(()=>toast('⚠️ Apps Script está DESACTUALIZADO: pega el Code.gs nuevo y publica una «Nueva versión» en la implementación cuya URL está en config.js.','err'),600);document.title=S.d.nombre+' – Gestión';
   const h=S.d.hoy;
   ['ag-dia','nc-fecha','v-fecha','c-fecha','co-dia'].forEach(i=>$(i).value=h);
   $('ag-mes').value=h.slice(0,7);$('ag-desde').value=h;$('ag-hasta').value=addDays(h,6);

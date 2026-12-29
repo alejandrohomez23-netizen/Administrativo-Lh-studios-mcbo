@@ -323,7 +323,8 @@ async function pasoProfesional() {
     barra();
     try { st.plan = await api('pubPlan', [...st.sel]); st.planKey = key; st.planErr = ''; }
     catch (e) {
-      $('panel').innerHTML = `<h2>Elige tu profesional</h2><div class="alert">${esc(e.message)}</div><button class="btn ghost" id="volver" type="button">Cambiar servicios</button>`;
+      const msg = /PIN incorrecto/.test(e.message) ? 'Estamos actualizando el sistema. Inténtalo de nuevo en unos minutos' + (CAT.whatsapp ? ' o escríbenos por WhatsApp.' : '.') : e.message;
+      $('panel').innerHTML = `<h2>Elige tu profesional</h2><div class="alert">${esc(msg)}</div><button class="btn ghost" id="volver" type="button">Cambiar servicios</button>`;
       $('volver').onclick = () => ir(1); st.plan = null; barra(); return;
     }
     if (st.paso !== 2) return;
