@@ -63,6 +63,8 @@ main{width:100%;max-width:780px;margin:0 auto;padding:22px 16px 120px;flex:1}
 .opt[aria-checked=true],.opt[aria-pressed=true]{border-color:var(--ink);background:#fcfaf4;box-shadow:inset 0 0 0 1px var(--ink)}
 .opt .t{flex:1;min-width:0}.opt .n{font-weight:500;display:block}.opt .m{color:var(--mut);font-size:14px}
 .opt .p{font-weight:600;white-space:nowrap}
+.tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}.tag{font-size:11px;padding:2px 9px;border-radius:99px;border:1px solid var(--line);color:var(--mut);background:var(--paper)}.tag.on{border-color:var(--gold);color:var(--gold-d);background:var(--soft);font-weight:500}
+.grp{margin:18px 0 8px;font-family:var(--serif);font-size:20px}.grp small{display:block;font-family:inherit;font-size:13px;color:var(--mut);font-weight:400}
 .box{flex:none;width:24px;height:24px;border:1.5px solid #b9b19b;border-radius:7px;display:grid;place-items:center;background:var(--paper)}
 .opt[aria-checked=true] .box{background:var(--ink);border-color:var(--ink)}
 .opt[aria-checked=true] .box::after{content:"";width:6px;height:11px;border:solid var(--gold-l);border-width:0 2.5px 2.5px 0;transform:rotate(45deg) translate(-1px,-1px)}
@@ -188,7 +190,7 @@ footer a{color:var(--gold-d);font-weight:500}
 
 <script>
 /* ============ Configuración ============ */
-const API_URL=(window.LH_API_URL||'https://script.google.com/macros/s/AKfycbw0bj4rqHpSz5F6rG52lvXES1lY5bnj0vgd9McZY1RrNJPrqqRhVX_Ieo-HEOPCMeNovw/exec');
+const API_URL = (window.LH_API_URL || 'https://script.google.com/macros/s/AKfycbw0bj4rqHpSz5F6rG52lvXES1lY5bnj0vgd9McZY1RrNJPrqqRhVX_Ieo-HEOPCMeNovw/exec');
 
 /* ============ Utilidades ============ */
 const $ = id => document.getElementById(id);
@@ -220,13 +222,14 @@ async function api(fn, ...args) {
 
 /* ============ Estado ============ */
 let CAT = null;
-const st = { paso: 1, cat: '', q: '', sel: new Set(), sr: '', mes: '', dias: null, fecha: '', horas: null, hora: '', enviando: false, reqDias: 0, reqHoras: 0, hecho: null };
+const st = { paso: 1, cat: '', q: '', sel: new Set(), asig: {}, plan: null, planKey: '', planErr: '', mes: '', dias: null, fecha: '', horas: null, hora: '', enviando: false, reqDias: 0, reqHoras: 0, hecho: null };
 const cacheDias = new Map(), cacheHoras = new Map();
 const svById = id => CAT.servicios.find(s => s.id === id);
 const sel = () => [...st.sel].map(svById).filter(Boolean);
-const totales = () => sel().reduce((a, s) => ({ dur: a.dur + s.duracion, total: a.total + s.precio }), { dur: 0, total: 0 });
-const profesionales = () => CAT.servidoras.filter(s => [...st.sel].every(id => s.servicios.includes(id)));
-const keyAv = () => [...st.sel].sort().join(',') + '|' + st.sr;
+const totales = () => sel().reduce((a, s) => ({ dur: a.dur + s.duracion }), { dur: 0 });
+const keySel = () => [...st.sel].sort().join(',');
+const keyAv = () => keySel() + '|' + JSON.stringify(st.asig);
+const resetPlan = () => { st.plan = null; st.planKey = ''; st.planErr = ''; st.asig = {}; st.fecha = st.hora = ''; st.dias = st.horas = null; };
 const wa = txt => CAT && CAT.whatsapp ? `https://wa.me/${CAT.whatsapp}?text=${encodeURIComponent(txt)}` : '';
 
 /* ============ Inicio ============ */
@@ -275,16 +278,16 @@ function barra() {
   $('btnBack').hidden = n === 1;
   const nx = $('btnNext'); nx.disabled = false; nx.textContent = n === 4 ? 'Solicitar reserva' : 'Continuar';
   let info = '';
-  if (n === 1) { info = st.sel.size ? `<b>${st.sel.size} servicio${st.sel.size>1?'s':''} · ${money(t.total)}</b>${durTxt(t.dur)}` : 'Elige al menos un servicio'; nx.disabled = !st.sel.size; }
-  if (n === 2) { info = `<b>${money(t.total)}</b>${durTxt(t.dur)} en total`; nx.disabled = !profesionales().length; }
+  if (n === 1) { info = st.sel.size ? `<b>${st.sel.size} servicio${st.sel.size>1?'s':''}</b>Duración aprox. ${durTxt(t.dur)}` : 'Elige al menos un servicio'; nx.disabled = !st.sel.size; }
+  if (n === 2) { info = `<b>${st.sel.size} servicio${st.sel.size>1?'s':''}</b>Duración aprox. ${durTxt(t.dur)}`; nx.disabled = !st.plan; }
   if (n === 3) { info = st.hora ? `<b>${esc(fechaLarga(st.fecha))}</b>${hora12(st.hora)}` : 'Elige un día y una hora'; nx.disabled = !st.hora; }
-  if (n === 4) { info = `<b>${money(t.total)}</b>${esc(fechaLarga(st.fecha))} · ${hora12(st.hora)}`; nx.disabled = st.enviando; }
+  if (n === 4) { info = `<b>${esc(fechaLarga(st.fecha))}</b>${hora12(st.hora)}`; nx.disabled = st.enviando; }
   $('barInfo').innerHTML = info;
 }
 $('btnBack').onclick = () => { if (st.paso > 1) ir(st.paso - 1); };
 $('btnNext').onclick = () => {
   if (st.paso === 1 && st.sel.size) ir(2);
-  else if (st.paso === 2) { if (!profesionales().length) return; ir(3); }
+  else if (st.paso === 2) { if (!st.plan) return; ir(3); }
   else if (st.paso === 3 && st.hora) ir(4);
   else if (st.paso === 4) enviar();
 };
@@ -302,35 +305,46 @@ function pasoServicios() {
       <button type="button" class="opt" role="checkbox" aria-checked="${st.sel.has(s.id)}" data-id="${esc(s.id)}">
         <span class="box" aria-hidden="true"></span>
         <span class="t"><span class="n">${esc(s.nombre)}</span><span class="m">${durTxt(s.duracion)}</span></span>
-        <span class="p">${money(s.precio)}</span></button>`).join('') || '<p class="sub">No encontramos servicios con ese nombre.</p>'}</div>`;
+        </button>`).join('') || '<p class="sub">No encontramos servicios con ese nombre.</p>'}</div>`;
   const qi = $('q'); if (qi) qi.oninput = e => { st.q = e.target.value; const pos = e.target.selectionStart; pasoServicios(); const n = $('q'); n.focus(); n.setSelectionRange(pos, pos); };
   $('panel').querySelectorAll('.chip').forEach(b => b.onclick = () => { st.cat = b.dataset.c; pasoServicios(); });
   $('panel').querySelectorAll('.opt').forEach(b => b.onclick = () => {
     const id = b.dataset.id; st.sel.has(id) ? st.sel.delete(id) : st.sel.add(id);
-    if (st.sr && !profesionales().some(p => p.id === st.sr)) st.sr = '';
-    st.fecha = st.hora = ''; st.dias = st.horas = null;
+    resetPlan();
     const y = window.scrollY; pasoServicios(); window.scrollTo(0, y); barra();
   });
 }
 
-/* ============ Paso 2: profesional ============ */
-function pasoProfesional() {
-  const ps = profesionales();
-  if (!ps.length) {
-    $('panel').innerHTML = `<h2>Elige tu profesional</h2>
-      <div class="alert">Ninguna profesional realiza todos los servicios elegidos en una misma cita. Reserva por separado los servicios de áreas distintas${CAT.whatsapp ? ` o <a href="${esc(wa('Hola, quisiera reservar varios servicios.'))}">escríbenos por WhatsApp</a>` : ''}.</div>
-      <button class="btn ghost" id="volver" type="button">Cambiar servicios</button>`;
-    $('volver').onclick = () => ir(1); $('btnNext').disabled = true; return;
+/* ============ Paso 2: profesional (una por categoría) ============ */
+async function pasoProfesional() {
+  const key = keySel();
+  if (!st.plan || st.planKey !== key) {
+    $('panel').innerHTML = '<h2>Elige tu profesional</h2><div class="loading">Buscando profesionales…</div>';
+    barra();
+    try { st.plan = await api('pubPlan', [...st.sel]); st.planKey = key; st.planErr = ''; }
+    catch (e) {
+      $('panel').innerHTML = `<h2>Elige tu profesional</h2><div class="alert">${esc(e.message)}</div><button class="btn ghost" id="volver" type="button">Cambiar servicios</button>`;
+      $('volver').onclick = () => ir(1); st.plan = null; barra(); return;
+    }
+    if (st.paso !== 2) return;
   }
-  $('panel').innerHTML = `<h2>Elige tu profesional</h2><p class="sub">${ps.length > 1 ? 'Si no tienes preferencia, te asignamos a quien tenga el horario libre.' : 'Esta profesional realiza los servicios elegidos.'}</p>
-    <div class="list" role="radiogroup" aria-label="Profesional">
-    ${ps.length > 1 ? `<button type="button" class="opt" role="radio" aria-pressed="${st.sr === ''}" data-id=""><span class="radio" aria-hidden="true"></span><span class="avatar any" aria-hidden="true">✦</span><span class="t"><span class="n">Sin preferencia</span><span class="m">Más horarios disponibles</span></span></button>` : ''}
-    ${ps.map(p => `<button type="button" class="opt" role="radio" aria-pressed="${st.sr === p.id}" data-id="${esc(p.id)}"><span class="radio" aria-hidden="true"></span><span class="avatar" aria-hidden="true">${esc(p.nombre.charAt(0).toUpperCase())}</span><span class="t"><span class="n">${esc(p.nombre)}</span></span></button>`).join('')}</div>`;
-  if (ps.length === 1) st.sr = ps[0].id;
-  $('panel').querySelectorAll('.opt').forEach(b => b.onclick = () => {
-    if (st.sr !== b.dataset.id) { st.sr = b.dataset.id; st.fecha = st.hora = ''; st.dias = st.horas = null; }
-    pasoProfesional(); barra();
-  });
+  const cats = new Set(st.plan.grupos.map(g => g.categoria));
+  const varias = st.plan.grupos.length > 1;
+  $('panel').innerHTML = `<h2>Elige tu profesional</h2>
+    <p class="sub">${varias ? 'Cada categoría la atiende una profesional. Tus servicios se agendan uno después del otro, el mismo día.' : 'Si no tienes preferencia, te asignamos a quien tenga el horario libre.'}</p>` +
+    st.plan.grupos.map((g, gi) => {
+      const ps = g.profesionales, cur = st.asig[g.key] || '';
+      return `<div class="grp">${esc(g.categoria)}<small>${g.servicios.map(esc).join(' · ')}</small></div>
+      <div class="list" role="radiogroup" aria-label="Profesional para ${esc(g.categoria)}" data-g="${gi}">
+      ${ps.length > 1 ? `<button type="button" class="opt" role="radio" aria-pressed="${cur === ''}" data-id=""><span class="radio" aria-hidden="true"></span><span class="avatar any" aria-hidden="true">✦</span><span class="t"><span class="n">Sin preferencia</span><span class="m">Más horarios disponibles</span></span></button>` : ''}
+      ${ps.map(p => `<button type="button" class="opt" role="radio" aria-pressed="${ps.length === 1 || cur === p.id}" data-id="${esc(p.id)}"><span class="radio" aria-hidden="true"></span><span class="avatar" aria-hidden="true">${esc(p.nombre.charAt(0).toUpperCase())}</span><span class="t"><span class="n">${esc(p.nombre)}</span><span class="tags">${p.categorias.map(c => `<span class="tag ${cats.has(c) ? 'on' : ''}">${esc(c)}</span>`).join('')}</span></span></button>`).join('')}</div>`;
+    }).join('');
+  st.plan.grupos.forEach(g => { if (g.profesionales.length === 1) st.asig[g.key] = g.profesionales[0].id; });
+  $('panel').querySelectorAll('.list').forEach(l => { const g = st.plan.grupos[+l.dataset.g]; l.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+    if ((st.asig[g.key] || '') !== b.dataset.id) { st.asig[g.key] = b.dataset.id; st.fecha = st.hora = ''; st.dias = st.horas = null; }
+    const y = window.scrollY; pasoProfesional(); window.scrollTo(0, y); barra();
+  }); });
+  barra();
 }
 
 /* ============ Paso 3: fecha y hora ============ */
@@ -354,7 +368,7 @@ async function cargarMes() {
   const my = ++st.reqDias, key = keyAv() + '|' + st.mes;
   dibujarMes(cacheDias.get(key) || null);
   if (!cacheDias.has(key)) {
-    try { cacheDias.set(key, (await api('pubDias', [...st.sel], st.sr, st.mes)).dias); }
+    try { cacheDias.set(key, (await api('pubDias', [...st.sel], st.asig, st.mes)).dias); }
     catch (e) { if (my === st.reqDias) $('grid').innerHTML = `<p class="alert" style="grid-column:1/-1">${esc(e.message)} <button type="button" class="btn ghost" id="rd" style="padding:8px 14px;min-height:0;margin-left:6px">Reintentar</button></p>`, $('rd').onclick = cargarMes; return; }
   }
   if (my !== st.reqDias) return;
@@ -385,7 +399,7 @@ async function cargarHoras() {
   const my = ++st.reqHoras, key = keyAv() + '|' + st.fecha, box = $('hours');
   box.innerHTML = `<h3>${esc(fechaLarga(st.fecha))}</h3><div class="loading" style="padding:20px">Buscando horarios…</div>`;
   try {
-    if (!cacheHoras.has(key)) cacheHoras.set(key, (await api('pubDisponibilidad', [...st.sel], st.sr, st.fecha)).horas);
+    if (!cacheHoras.has(key)) cacheHoras.set(key, (await api('pubDisponibilidad', [...st.sel], st.asig, st.fecha)).horas);
   } catch (e) { if (my === st.reqHoras) box.innerHTML = `<div class="alert">${esc(e.message)}</div>`; return; }
   if (my !== st.reqHoras) return;
   const horas = cacheHoras.get(key), man = horas.filter(h => h < '12:00'), tar = horas.filter(h => h >= '12:00');
@@ -395,14 +409,13 @@ async function cargarHoras() {
 }
 
 /* ============ Paso 4: datos ============ */
+function nombreProf(g) { const id = st.asig[g.key]; const p = id && g.profesionales.find(x => x.id === id); return p ? p.nombre : 'Sin preferencia'; }
 function resumenHtml() {
-  const t = totales(), p = st.sr ? CAT.servidoras.find(s => s.id === st.sr) : null;
+  const t = totales();
   return `<div class="sumbox"><dl>
-    <dt>Servicios</dt><dd>${sel().map(s => esc(s.nombre)).join('<br>')}</dd>
-    <dt>Profesional</dt><dd>${p ? esc(p.nombre) : 'Sin preferencia'}</dd>
+    ${st.plan.grupos.map(g => `<dt>${esc(g.categoria)}</dt><dd>${g.servicios.map(esc).join('<br>')}<br><span style="font-weight:400;color:var(--mut)">con ${esc(nombreProf(g))}</span></dd>`).join('')}
     <dt>Fecha</dt><dd>${esc(fechaLarga(st.fecha))}</dd>
-    <dt>Hora</dt><dd>${hora12(st.hora)} <span class="mut" style="font-weight:400;color:var(--mut)">(${durTxt(t.dur)})</span></dd>
-    <div class="tot" style="display:contents"><dt>Total</dt><dd>${money(t.total)}</dd></div></dl></div>`;
+    <dt>Inicio</dt><dd>${hora12(st.hora)} <span class="mut" style="font-weight:400;color:var(--mut)">(aprox. ${durTxt(st.plan.duracion || t.dur)})</span></dd></dl></div>`;
 }
 function pasoDatos() {
   const g = k => ls.get('lh_' + k) || '';
@@ -433,7 +446,7 @@ async function enviar() {
   st.enviando = true; const nx = $('btnNext'); nx.disabled = true; nx.innerHTML = '<span class="spin"></span>Enviando…'; $('msg').innerHTML = '';
   const datos = { nombre: $('nombre').value.trim().replace(/\s+/g, ' '), telefono: $('tel').value.trim(), email: $('email').value.trim(), notas: $('notas').value.trim(), sitio: $('sitio').value };
   try {
-    const r = await api('pubCrearReserva', Object.assign({ servicioIds: [...st.sel], servidoraId: st.sr, fecha: st.fecha, hora: st.hora }, datos));
+    const r = await api('pubCrearReserva', Object.assign({ servicioIds: [...st.sel], asignacion: st.asig, fecha: st.fecha, hora: st.hora }, datos));
     ls.set('lh_nombre', datos.nombre); ls.set('lh_tel', datos.telefono); ls.set('lh_email', datos.email); ls.set('lh_codigo', r.codigo);
     cacheDias.clear(); cacheHoras.clear(); st.hecho = r; confirmacion(r, datos);
   } catch (e) {
@@ -445,14 +458,14 @@ async function enviar() {
 }
 function confirmacion(r, d) {
   $('steps').hidden = true; $('bar').hidden = true;
-  const txt = `Hola, acabo de solicitar una reserva en LH Studio (código ${r.codigo}) para el ${fechaLarga(r.fecha)} a las ${hora12(r.hora)}. Mi nombre es ${d.nombre}.`;
+  const txt = `Hola, acabo de solicitar una reserva en LH Studio (código ${r.codigo}) para el ${fechaLarga(r.fecha)} a las ${hora12(r.bloques[0].hora)}. Mi nombre es ${d.nombre}.`;
   $('panel').innerHTML = `<div class="done"><div class="ok" aria-hidden="true">✓</div><h2>¡Solicitud enviada!</h2>
     <p class="sub" style="margin-bottom:4px">Tu reserva está <b>pendiente de aprobación</b>. Te avisaremos por ${d.email ? 'correo o ' : ''}WhatsApp.</p>
     <div class="code" aria-label="Código de reserva ${esc(r.codigo.split('').join(' '))}">${esc(r.codigo)}</div><p class="sub">Guarda este código para consultar tu reserva.</p>
-    <div class="sumbox"><dl><dt>Servicios</dt><dd>${r.servicios.map(esc).join('<br>')}</dd><dt>Profesional</dt><dd>${esc(r.profesional)}</dd><dt>Fecha</dt><dd>${esc(fechaLarga(r.fecha))}</dd><dt>Hora</dt><dd>${hora12(r.hora)} – ${hora12(r.horaFin)}</dd><dt>Total</dt><dd>${money(r.total)}</dd></dl></div>
+    <div class="sumbox"><dl><dt>Fecha</dt><dd>${esc(fechaLarga(r.fecha))}</dd>${r.bloques.map(b => `<dt>${hora12(b.hora)} – ${hora12(b.horaFin)}</dt><dd>${b.servicios.map(esc).join('<br>')}<br><span style="font-weight:400;color:var(--mut)">con ${esc(b.profesional)}</span></dd>`).join('')}</dl></div>
     <div class="acts">${CAT.whatsapp ? `<a class="btn wa" href="${esc(wa(txt))}" rel="noopener" style="text-decoration:none;display:block;text-align:center;line-height:20px">Avisar por WhatsApp</a>` : ''}
     <button class="btn ghost" id="nueva" type="button">Hacer otra reserva</button></div></div>`;
-  $('nueva').onclick = () => { st.sel.clear(); st.sr = st.fecha = st.hora = st.mes = ''; st.q = ''; st.enviando = false; st.dias = st.horas = null; ir(1); };
+  $('nueva').onclick = () => { st.sel.clear(); resetPlan(); st.mes = ''; st.q = ''; st.enviando = false; st.dias = st.horas = null; ir(1); };
   $('panel').querySelector('h2').tabIndex = -1; $('panel').querySelector('h2').focus({ preventScroll: true }); window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 
